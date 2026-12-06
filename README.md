@@ -1,42 +1,45 @@
 # Duel Score Replay
 
-A React and TypeScript frontend for a 60-second arithmetic duel. Race a scripted opponent, then scrub the last five seconds and inspect which answers changed the score. The Go module contains an empty entry point.
+A 60-second arithmetic duel with a React frontend and a Go WebSocket server. Play against the scripted opponent or invite a second player. Both seats share the server clock, questions, score, and answer history.
 
 ![Practice duel and score replay on a phone](docs/duel-and-replay.webp)
 
 ## Run locally
 
-Use Node.js 22.13 or newer.
+Use Go 1.22 or newer and Node.js 22.13 or newer. From the repository root, build the frontend and start the server.
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+(cd frontend && npm ci && npm run build)
+cd server
+go run .
 ```
 
-Open the URL printed by Vite. Click the timer or type the first digit to start. Use the keypad or keyboard to enter an answer, then press Enter or the arrow in the answer field. The first correct receipt for each question earns one point. Select **Sample replay** on the opening screen to inspect a completed duel immediately.
+Open [localhost:8090](http://localhost:8090). For frontend development, keep Go running on port 8090 and run `npm run dev` inside `frontend/` in a second terminal. Vite proxies HTTP and WebSocket requests under `/api/` to Go.
 
-## Try the finish
+## Play and replay
 
-- Open **Practice options** (•••) with about two seconds remaining and select **Simulate 3s disconnect**. The visible board freezes and input locks. The local simulation keeps time and restores the final score when the three seconds elapse. Refreshing the same tab restores the practice session.
-- Open **Replay last 5 seconds** after the buzzer. Play or scrub the timeline to see both scores at each instant. Select a dot or one of the last five answers to inspect the equation, receipt time, and scoring decision.
-- In the sample replay, the players are tied 5–5 at the buzzer. The final answer arrives 142 ms into the 300 ms grace period and moves the score to 6–5.
+- **Practice.** Click the timer or type the first digit. Submit with Enter or the arrow in the answer field. The server runs the scripted opponent, including while the tab is disconnected.
+- **Two players.** Select **Practice options (•••) → Invite a player** and open the invite link in a second tab or browser. Joining the second seat starts the clock. Both screens list Player 1 first and Player 2 second, and the header identifies your seat.
+- **Reconnect demo.** With two seconds remaining, select **Simulate 3s disconnect** in one tab. Submit a correct answer from the other tab before the buzzer. After the first tab reconnects, open **Replay last 5 seconds** in both. The scores, timestamps and last five answers should match.
+- **Sample replay.** On the opening screen, select **Sample replay** to inspect a fixture immediately. The players are tied 5–5 at the buzzer, then a correct answer arrives 142 ms into grace and wins the duel.
 
-## Implementation
+## Scoring and recovery
 
-The local practice model in `frontend/src/duel.ts` orders attempts by simulated receipt time. A submitted answer has a fixed 140 ms delivery delay. Input closes at 60 seconds and scoring closes at 60.300 seconds. Receipts for previously won questions and repeated submission IDs cannot earn another point. Each browser tab runs its own practice session. Shared multiplayer state and network reconnection are future server work.
+The first correct receipt for the current question earns one point. The server timestamps valid submissions at admission to the room and assigns a sequence number for ordering. Input closes in the UI at 60 seconds. The server scores eligible receipts through 60.300 seconds inclusive. Later receipts appear as expired with zero points. The log also records wrong answers and answers to questions the opponent already won.
 
-The mobile duel follows Matiks’ published arithmetic screen, including the avatar placement, timer, stacked operands, answer field, and keypad. The wordmark and avatar crops come from the public references below. The desktop layout adapts that screen to a wider viewport. The score replay is specific to this project.
+On reconnect the server sends the authoritative snapshot and ordered event log. The browser uses a per-tab seat credential and retries unacknowledged submissions with their original IDs. A retry can earn at most one point. Previously saved browser-only practice sessions can finish using their original scoring rules.
 
-- [Official Matiks website and wordmark](https://matiks.com/)
-- [Official App Store listing, “Sharp Duels” screenshot](https://apps.apple.com/in/app/matiks-brain-games-puzzles/id6738620563)
+Room seats and events persist in a bbolt file, `server/duels.db` with the commands above. Restarting the server with the same file preserves rooms, start times and replays. The file belongs to one server process. Use `-db`, `-addr` and `-web` to select the database, listening address and built frontend directory.
 
 ## Checks
 
 ```sh
-cd frontend
-npm test
-npm run build
+(cd server && go test -race ./... && go vet ./...)
+(cd frontend && npm test && npm run build)
 ```
 
-To compile the empty Go entry point, run `go build ./...` inside `server/` with Go 1.22 or newer.
+The Go tests cover concurrent answers, grace boundaries, duplicate submissions, recovery after reopening the database, and two WebSocket clients disconnecting and resuming across the buzzer.
+
+## Visual reference
+
+The mobile duel follows Matiks’ published arithmetic screen, including the avatars, timer, stacked operands, answer field and keypad. The desktop layout adapts the match to a wider viewport. The score replay is specific to this project. [Matiks website and wordmark](https://matiks.com/) · [App Store “Sharp Duels” screenshot](https://apps.apple.com/in/app/matiks-brain-games-puzzles/id6738620563)

@@ -150,3 +150,7 @@ button { transition: background-color .12s, color .12s; }
   .answer-form { padding: 5px 0 8px; } .entry input { height: 38px; font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none; } }
+.menu button + button { margin-top: 6px; }
+.lobby h2 { font-size: clamp(27px,5vw,40px); }
+.lobby p { color: #b7b7b7; font-size: 13px; line-height: 1.55; }
+.lobby input { width: 100%; cursor: text; border: 1px solid #525252; border-radius: 7px; padding: 10px; margin: 0 0 14px; background: #292929; }
