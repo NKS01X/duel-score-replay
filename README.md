@@ -34,11 +34,12 @@ Room seats and events persist in a bbolt file, `server/duels.db` with the comman
 ## Checks
 
 ```sh
-(cd server && go test -race ./... && go vet ./...)
+./tests/server.sh
+(cd server && go vet ./...)
 (cd frontend && npm test && npm run build)
 ```
 
-The Go tests cover concurrent answers, grace boundaries, duplicate submissions, recovery after reopening the database, and two WebSocket clients disconnecting and resuming across the buzzer.
+The server test script runs the Go package tests and starts isolated server processes with temporary databases for the HTTP and WebSocket tests. It checks competing seat claims, duplicate answers, grace boundaries, reconnects across the buzzer, and replay recovery after a process restart.
 
 ## Visual reference
 
