@@ -1,7 +1,6 @@
 export const BUZZER = 60_000
 export const GRACE = 300
 export const END = BUZZER + GRACE
-export const REPLAY_START = BUZZER - 5_000
 // Fixed delivery time makes the buzzer edge reproducible in local practice.
 export const DELIVERY = 140
 

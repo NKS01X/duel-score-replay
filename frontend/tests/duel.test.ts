@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUZZER, END, REPLAY_START, localMatch, sampleMatch, scoreAt, solution, type Attempt } from '../src/duel.ts'
+import { BUZZER, END, localMatch, sampleMatch, scoreAt, solution, type Attempt } from '../src/duel.ts'
 
 function answer(id: string, at: number, question = 0): Attempt {
   return { id, at, question, player: 'you', answer: solution(question) }
@@ -30,9 +30,9 @@ test('an in-flight answer can score through the last millisecond of grace', () =
   }
 })
 
-test('the sample timeline starts with the previous score and ends at the final score', () => {
+test('the sample timeline starts at zero and ends at the final score', () => {
   const events = sampleMatch()
-  assert.deepEqual(scoreAt(events, REPLAY_START), { you: 4, guest: 4 })
+  assert.deepEqual(scoreAt(events, 0), { you: 0, guest: 0 })
   assert.deepEqual(scoreAt(events, BUZZER), { you: 5, guest: 5 })
   assert.deepEqual(scoreAt(events, END), { you: 6, guest: 5 })
   assert.deepEqual(events.slice(-5).map(e => e.reason), ['wrong','counted','claimed','counted','counted'])

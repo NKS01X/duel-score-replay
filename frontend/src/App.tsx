@@ -121,7 +121,7 @@ export function App() {
         </section> : done ? <section className="result">
           <div><p className="eyebrow">Time’s up</p><h2>{myScore > theirScore ? 'You win' : myScore === theirScore ? 'It’s a draw' : game.versus ? 'Opponent wins' : 'Guest wins'}</h2>
           <p className="result-score">{match.score.you} <span>–</span> {match.score.guest}</p></div>
-          <button className="primary" onClick={() => openReplay(false)}>Replay last 5 seconds <span aria-hidden="true">↗</span></button>
+          <button className="primary" onClick={() => openReplay(false)}>Replay full duel <span aria-hidden="true">↗</span></button>
           <button className="back" onClick={reset}>Play again</button>
         </section> : <>
           <div className="board">

@@ -101,13 +101,13 @@ button { transition: background-color .12s, color .12s; }
 .lane { display: grid; grid-template-columns: 69px 1fr; align-items: center; }
 .lane > span { font-size: 11px; color: #d1d1d1; font-weight: 600; }
 .track { position: relative; height: 35px; background: linear-gradient(transparent 48%,#505050 49% 51%,transparent 52%); }
-.grace-zone { position: absolute; right: 0; top: 0; bottom: 0; border-left: 1px dashed var(--orange); background: #ffc17912; }
+.grace-zone { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--orange); background: #ffc17912; }
 .cursor { position: absolute; width: 1px; top: 0; bottom: 0; background: #a4a4a4; }
 .dot { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 17px; height: 28px; padding: 0; }
 .dot::after { content: ''; display: block; margin: auto; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #242424; background: currentColor; }
 .dot.upcoming { opacity: .4; }
 .dot.selected::after { outline: 1px solid white; }
-.axis { display: flex; justify-content: space-between; margin: 5px 5.6% 0 69px; font: 10px/1.3 'Montserrat Variable',sans-serif; color: #aaa; }
+.axis { display: flex; justify-content: space-between; margin: 5px 0 0 69px; font: 10px/1.3 'Montserrat Variable',sans-serif; color: #aaa; }
 .scrub { display: block; margin: 14px 0 6px; }
 .scrub input { width: 100%; margin: 0; accent-color: var(--aqua); }
 .timeline-foot, .empty { color: #acacac; font-size: 11px; }
