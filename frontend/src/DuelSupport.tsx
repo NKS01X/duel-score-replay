@@ -10,7 +10,9 @@ type Props = {
 export function DuelSupport({ events, me, selected, names, room }: Props) {
   const [open, setOpen] = useState(false)
   const [target, setTarget] = useState('')
-  const [turns, setTurns] = useState<{ question: string; reply: string }[]>([])
+  const [messages, setMessages] = useState<{ from: 'player' | 'bot'; text: string }[]>([])
+  const dialog = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
   const [question, setQuestion] = useState('')
   const [step, setStep] = useState<'chat'|'draft'|'review'|'saved'>('chat')
   const [note, setNote] = useState('')
@@ -21,24 +23,38 @@ export function DuelSupport({ events, me, selected, names, room }: Props) {
   const score = scoreAt(events, Infinity)
   const choices = ['Why didn’t my answer count?', 'Did I miss the buzzer?']
   const history = useRef<HTMLDivElement>(null)
+  const openedFor = useRef<string | null>(null)
   useEffect(() => {
     if (history.current) history.current.scrollTop = history.current.scrollHeight
-  }, [turns.length, step, open])
+  }, [messages.length, step, open])
 
-  function toggle() {
-    if (!open && step === 'chat') setTarget((selected ?? events.filter(event => event.player === me).at(-1))?.id ?? '')
-    setOpen(!open)
+  function openChat() {
+    const selection = selected?.id ?? ''
+    if (step === 'chat' && openedFor.current !== selection) {
+      openedFor.current = selection
+      setTarget((selected ?? events.filter(event => event.player === me).at(-1))?.id ?? '')
+    }
+    dialog.current?.showModal()
+    setOpen(true)
+    if (window.matchMedia('(min-width: 601px)').matches) input.current?.focus()
   }
   function ask(raw: string) {
     const text = raw.trim()
     if (!text) return
     setQuestion('')
     const kind = questionKind(text)
-    if (kind === 'report') { setStep('draft'); return }
-    const reply = kind === 'unknown' ? 'I can explain a scoring decision or check its buzzer timing. You can also file a complaint.' :
-      !e && events.some(event => event.player === me) ? 'Choose an answer above to check its receipt.' :
-      explainReceipt(events, e, me, kind === 'timing')
-    setTurns(previous => [...previous, { question: text, reply }])
+    if (kind === 'report') {
+      setMessages(previous => [...previous, { from: 'player', text }])
+      setStep('draft')
+      return
+    }
+    let reply: string
+    if (/^(hi|hello|hey)[!. ]*$/i.test(text)) reply = 'Hi! Which answer would you like to check?'
+    else if (kind === 'unknown') reply = 'I can explain why an answer counted, check the buzzer timing, or help you file a complaint.'
+    else if (!e && events.some(event => event.player === me)) reply = 'Pick an answer in Replay receipt and I’ll check it.'
+    else reply = explainReceipt(events, e, me, kind === 'timing')
+    setMessages(previous => [...previous, { from: 'player', text }, { from: 'bot', text: reply }])
+    input.current?.focus()
   }
   async function file() {
     if (!room || busy) return
@@ -57,36 +73,65 @@ export function DuelSupport({ events, me, selected, names, room }: Props) {
     } finally { setBusy(false) }
   }
 
-  return <section className="panel support">
-    <button type="button" className="support-toggle" aria-expanded={open} aria-controls="duel-help" onClick={toggle}>
-      Ask about this duel <span aria-hidden="true">{open ? '−' : '+'}</span>
+  return <>
+    <button className="chat-launch" type="button" aria-haspopup="dialog" aria-expanded={open} onClick={openChat}>
+      <span className="chat-symbol" aria-hidden="true">÷</span> Ask about this duel
     </button>
-    {open && <div id="duel-help" className="support-body">
-      {(step === 'chat' || step === 'draft') && <label>Replay receipt
-        <select value={target} onChange={ev => setTarget(ev.target.value)}>
-          <option value="">Whole duel</option>
-          {events.map(a => <option key={a.id} value={a.id}>{names[a.player]} · {stamp(a.at)} · {a.answer} · {verdict(a)}</option>)}
-        </select>
-      </label>}
-      {step === 'chat' && <>
-        <div ref={history} className="support-history" role="log" aria-label="Duel conversation">{turns.map((turn, i) => <div key={i}><strong>{turn.question}</strong><p>{turn.reply}</p></div>)}</div>
-        <div className="support-actions">{choices.map(q => <button key={q} onClick={() => ask(q)}>{q}</button>)}</div>
-        <form onSubmit={ev => { ev.preventDefault(); ask(question) }}><label>Ask a scoring question
-          <input value={question} maxLength={300} onChange={ev => setQuestion(ev.target.value)} /></label><button disabled={!question.trim()}>Ask</button></form>
-        <button className="back" onClick={() => setStep('draft')}>File a complaint</button>
-      </>}
-      {step === 'draft' && <form onSubmit={ev => { ev.preventDefault(); setStep('review'); setError('') }}>
-        <label>What should support review?<textarea value={note} maxLength={800} rows={3} onChange={ev => setNote(ev.target.value)} /></label>
-        <div className="support-actions"><button disabled={!note.trim()}>Review complaint</button><button type="button" onClick={() => setStep('chat')}>Back to chat</button></div>
-      </form>}
-      {step === 'review' && <div className="support-review"><h3>Review your complaint</h3>
-        <p>{note}</p><small>{room ? 'Duel ' + room.id : 'Example replay'} · Final score {score.you}–{score.guest}</small>
-        <p>{e ? explainReceipt(events, e, me, true) : 'Includes the duel ID and final score.'}</p>
-        {room ? <button className="primary" disabled={busy} onClick={file}>{busy ? 'Filing…' : 'Confirm and file'}</button> : <p>Filing is available for duels played on this server.</p>}
-        <button className="back" disabled={busy} onClick={() => setStep('draft')}>Edit complaint</button>
-        {error && <p role="alert">{error}</p>}
-      </div>}
-      {step === 'saved' && <div role="status"><strong>{confirmation}</strong><p>{note}</p><button className="back" onClick={() => { setStep('chat'); setNote('') }}>Back to chat</button></div>}
-    </div>}
-  </section>
+    <dialog ref={dialog} className="duel-chat" aria-labelledby="chat-title" onClose={() => setOpen(false)}>
+      <div className="chat-frame">
+        <header className="chat-head">
+          <span className="chat-symbol" aria-hidden="true">÷</span>
+          <strong id="chat-title">Duel assistant</strong>
+          <button className="chat-close" aria-label="Close chat" onClick={() => dialog.current?.close()}>×</button>
+        </header>
+        {(step === 'chat' || step === 'draft') && <label className="chat-context">Replay receipt
+          <select value={target} onChange={ev => setTarget(ev.target.value)}>
+            <option value="">Whole duel</option>
+            {events.map(a => <option key={a.id} value={a.id}>{names[a.player]} · {stamp(a.at)} · {a.answer} · {verdict(a)}</option>)}
+          </select>
+        </label>}
+        <div ref={history} className="chat-scroll">
+          <div role="log" aria-label="Duel conversation" className="chat-thread">
+            <p className="bubble bot">Hi! I can check an answer against this replay. What would you like to know?</p>
+            {messages.map((m, i) => <p key={i} className={'bubble ' + m.from}><span className="sr-only">{m.from === 'bot' ? 'Assistant' : 'You'}. </span>{m.text}</p>)}
+            {step === 'draft' && <p className="bubble bot">What should support review? You’ll see the details before filing.</p>}
+            {step === 'review' && <>
+              <p className="bubble player">{note}</p>
+              <div className="bubble bot review-card"><strong>Review your complaint</strong>
+                <p>{e ? explainReceipt(events, e, me, true) : 'This report covers the whole duel.'}</p>
+                <small>{room ? 'Duel ' + room.id : 'Example replay'} · Final score {score.you}–{score.guest}</small>
+                {!room && <p>Filing is available for duels played on this server.</p>}
+              </div>
+            </>}
+            {step === 'saved' && <p className="bubble bot" role="status"><strong>{confirmation}</strong><br/>{note}</p>}
+          </div>
+          {step === 'chat' && <div className="chat-chips">{[...choices, 'File a complaint'].map(q => <button key={q} onClick={() => ask(q)}>{q}</button>)}</div>}
+          {error && <p role="alert">{error}</p>}
+        </div>
+        <footer className="chat-foot">
+          {(step === 'chat' || step === 'draft') && <form className="chat-compose" onSubmit={ev => {
+            ev.preventDefault()
+            if (step === 'chat') ask(question)
+            else if (note.trim()) { setError(''); setStep('review') }
+          }}>
+            <input ref={input} aria-label={step === 'chat' ? 'Message the duel assistant' : 'What should support review?'}
+              placeholder={step === 'chat' ? 'Message the duel assistant…' : 'Describe the issue…'}
+              maxLength={step === 'chat' ? 300 : 800} value={step === 'chat' ? question : note}
+              onChange={ev => step === 'chat' ? setQuestion(ev.target.value) : setNote(ev.target.value)} />
+            <button className="chat-send" aria-label={step === 'chat' ? 'Send message' : 'Review complaint'} disabled={!(step === 'chat' ? question : note).trim()}>↑</button>
+          </form>}
+          {step === 'draft' && <button className="back" onClick={() => setStep('chat')}>Cancel report</button>}
+          {step === 'review' && <div className="chat-buttons">
+            {room && <button className="primary" disabled={busy} onClick={file}>{busy ? 'Filing…' : 'Confirm and file'}</button>}
+            <button className="back" disabled={busy} onClick={() => {setError(''); setStep('draft')}}>Edit complaint</button>
+            {!room && <button className="back" onClick={() => setStep('chat')}>Back to chat</button>}
+          </div>}
+          {step === 'saved' && <button className="back" onClick={() => {
+            setMessages(previous => [...previous, { from: 'player', text: note }, { from: 'bot', text: confirmation }])
+            setStep('chat'); setNote('')
+          }}>Back to chat</button>}
+        </footer>
+      </div>
+    </dialog>
+  </>
 }

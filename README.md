@@ -20,12 +20,14 @@ Open [localhost:8090](http://localhost:8090). For frontend development, keep Go 
 
 - **Practice.** Click the timer or type the first digit. Submit with Enter or the arrow in the answer field. The server runs the scripted opponent, including while the tab is disconnected.
 - **Two players.** Select **Practice options (•••) → Invite a player** and open the invite link in a second tab or browser. Joining the second seat starts the clock. Both screens list Player 1 first and Player 2 second, and the header identifies your seat.
-- **Reconnect demo.** With two seconds remaining, select **Simulate 3s disconnect** in one tab. Submit a correct answer from the other tab before the buzzer. After the first tab reconnects, open **Replay last 5 seconds** in both. The scores, timestamps and last five answers should match.
+- **Reconnect demo.** With two seconds remaining, select **Simulate 3s disconnect** in one tab. Submit a correct answer from the other tab before the buzzer. After the first tab reconnects, open **Replay full duel** in both. The scores, timestamps and complete answer histories should match.
 - **Sample replay.** On the opening screen, select **Sample replay** to inspect a fixture immediately. The players are tied 5–5 at the buzzer, then a correct answer arrives 142 ms into grace and wins the duel.
 
 ## Ask about a duel
 
-Open **Score replay → Ask about this duel**. Choose a receipt and ask why it counted or whether it arrived before the buzzer. Replies use the recorded decision and server timing. The sample replay includes a race lost by 130 ms and a winning answer received 142 ms into grace.
+The replay lists every answer from both players, newest first. Select any answer to inspect its equation, scoring decision and receipt time, or scrub the timeline from the start of the duel.
+
+Open **Ask about this duel** to chat about a receipt. Type a question or tap a suggested prompt to check why an answer counted or whether it arrived before the buzzer. Replies use the recorded decision and server timing. The sample replay includes a race lost by 130 ms and a winning answer received 142 ms into grace.
 
 After a server-backed duel, **File a complaint** lets the player write a note, review the evidence and confirm filing. The server privately stores the note, duel, seat, score, selected receipt and, for a lost race, the winning receipt. Retrying a filing for the same seat and receipt returns its existing reference. Sample and legacy replays support explanations and a complaint preview.
 
