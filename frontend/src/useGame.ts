@@ -51,7 +51,7 @@ export function useGame() {
   const invite = live.ticket ? location.origin + location.pathname + '#duel=' + live.ticket.id : ''
   return {
     match, numbers: b?.operands ?? terms(match.question), ready, offline, elapsed, visible, done,
-    locked, waiting, invite, versus, seat: b?.seat ?? 0, connected: live.connected,
+    locked, waiting, invite, versus, supportRoom: live.ticket ?? undefined, seat: b?.seat ?? 0, connected: live.connected,
     error: live.error, denied: live.denied, connecting: !!live.ticket && !b,
     names: versus ? versusNames : playerName, legacy,
     start: () => live.create('practice'), host: () => live.create('versus'), reset, submit, disconnect,

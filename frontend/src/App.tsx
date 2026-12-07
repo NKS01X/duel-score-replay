@@ -102,7 +102,7 @@ export function App() {
         </details>}
       </nav>
     </div></header>
-    {view !== 'duel' ? <Replay key={view} names={view === 'sample' ? undefined : game.names} label={label} sample={view === 'sample'} events={view === 'sample' ? sample : match.events} onBack={() => setView('duel')} /> :
+    {view !== 'duel' ? <Replay key={view} room={view === 'sample' ? undefined : game.supportRoom} me={view !== 'sample' && game.seat === 1 ? 'guest' : 'you'} names={view === 'sample' ? undefined : game.names} label={label} sample={view === 'sample'} events={view === 'sample' ? sample : match.events} onBack={() => setView('duel')} /> :
       <main className="arena" aria-label={label}>
         <h1 className="sr-only">60-second {label.toLowerCase()}</h1>
         <Players score={match.score} names={game.names}>

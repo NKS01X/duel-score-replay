@@ -154,3 +154,18 @@ button { transition: background-color .12s, color .12s; }
 .lobby h2 { font-size: clamp(27px,5vw,40px); }
 .lobby p { color: #b7b7b7; font-size: 13px; line-height: 1.55; }
 .lobby input { width: 100%; cursor: text; border: 1px solid #525252; border-radius: 7px; padding: 10px; margin: 0 0 14px; background: #292929; }
+.support-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; padding:0; text-align:left; font-weight:650; }
+.support-toggle span { color:var(--aqua); font-size:19px; }
+.support-body,.support-body form,.support-body label { display:grid; gap:9px; }
+.support-body { margin-top:15px; font-size:13px; line-height:1.5; }
+.support-body label { gap:4px; color:#ccc; }
+.support-body input,.support-body select,.support-body textarea { width:100%; min-width:0; background:#303030; color:white; border:1px solid #555; border-radius:6px; padding:9px; font:inherit; }
+.support-body textarea { resize:vertical; }
+.support-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.support-actions button,.support-body form > button { justify-self:start; border:1px solid #525252; padding:7px 10px; border-radius:7px; }
+.support-history:empty { display:none; }
+.support-history { max-height:240px; overflow:auto; }
+.support-history p,.support-review p { margin:4px 0 12px; overflow-wrap:anywhere; }
+.support-body .back { justify-self:start; }
+.support-review .back { margin-left:12px; }
+.support-review small { color:#aaa; overflow-wrap:anywhere; }

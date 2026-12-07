@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { BUZZER, END, REPLAY_START, playerName, scoreAt, stamp, terms, verdict, type AnswerEvent, type Player } from './duel'
 import { Players } from './Players'
 
+import { DuelSupport } from './DuelSupport'
+import type { SupportRoom } from './support'
+
 const position = (time: number) => (100 * (time - REPLAY_START) / (END - REPLAY_START)) + '%'
 const color = (event: AnswerEvent) => event.lateBy ? 'late' : event.delta ? 'counted' : 'missed'
 const lanes: Player[] = ['you', 'guest']
 
-export function Replay({ events, sample, onBack, names = playerName, label = 'Practice duel' }: { names?: Record<Player,string>; label?: string; events: AnswerEvent[]; sample: boolean; onBack: () => void }) {
+export function Replay({ events, sample, onBack, names = playerName, label = 'Practice duel', me = 'you', room }: { me?: Player; room?: SupportRoom; names?: Record<Player,string>; label?: string; events: AnswerEvent[]; sample: boolean; onBack: () => void }) {
   const [cursor, setCursor] = useState(END)
   const [playing, setPlaying] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -46,6 +49,7 @@ export function Replay({ events, sample, onBack, names = playerName, label = 'Pr
     <button className="back" onClick={onBack}>‹ &nbsp; Back to duel</button>
     <div className="replay-title"><div><p className="eyebrow">{sample ? 'Sample duel' : label}</p><h1>Score replay</h1></div><span className="duration">60s duel</span></div>
     <Players names={names} score={scoreAt(events, cursor)}><span className="at-time">{stamp(cursor)}</span></Players>
+    <DuelSupport events={events} me={me} names={names} selected={selected} room={room} />
     <section className="panel">
       <div className="panel-heading"><h2>Last 5 seconds</h2><button className="playback" onClick={toggle}><span aria-hidden="true" className={playing ? 'pause-icon' : 'play-icon'} /> {playing ? 'Pause' : cursor === END ? 'Play replay' : 'Resume'}</button></div>
       <div className="legend"><span className="counted">Counted</span><span className="missed">Missed</span><span className="late">Late</span></div>
