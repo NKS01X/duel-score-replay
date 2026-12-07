@@ -25,6 +25,7 @@ type service struct {
 func (s *service) routes(web string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("PUT /api/rooms/{id}", s.enterRoom)
+	mux.HandleFunc("POST /api/rooms/{id}/reports", s.fileReport)
 	mux.HandleFunc("POST /api/rooms/{id}/join", s.enterRoom)
 	mux.HandleFunc("GET /api/rooms/{id}/socket", s.socket)
 	mux.HandleFunc("GET /api/", http.NotFound)
